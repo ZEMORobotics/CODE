@@ -170,9 +170,15 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
 	  can_rx_level = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_11);
-	  tx_result = HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1, &TxHeader, TxData);
-	  tx_error = hfdcan1.ErrorCode;
 
+	  tx_free = HAL_FDCAN_GetTxFifoFreeLevel(&hfdcan1);
+
+	  if (tx_free > 0) {
+		  tx_result = HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1, &TxHeader, TxData);
+	  }
+
+	  //debug
+	  tx_error = hfdcan1.ErrorCode;
 
 	  HAL_Delay(1000);
 	  tx_free = HAL_FDCAN_GetTxFifoFreeLevel(&hfdcan1);
