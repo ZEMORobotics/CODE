@@ -2,18 +2,25 @@
 
 static float max_duty_pct = MOTOR_MAX_VOLTAGE / MOTOR_SUPPLY_VOLTAGE_DEFAULT * 100.0f;
 
+
 void PWM_Init(void)
 {
     Motor_Init();
 
     float voltage = ADC_ReadVbat();
 
-    if(isfinite(voltage) && voltage >= MOTOR_SUPPLY_VOLTAGE_MIN && voltage <= MOTOR_SUPPLY_VOLTAGE_MAX){
-		max_duty_pct = (MOTOR_MAX_VOLTAGE / voltage) * 100.0f;
+    if (voltage > MOTOR_SUPPLY_VOLTAGE_DEFAULT)
+    	voltage = MOTOR_SUPPLY_VOLTAGE_DEFAULT;
 
-		if (max_duty_pct > MOTOR_ABSOLUTE_MAX_DUTY)
-			max_duty_pct = MOTOR_ABSOLUTE_MAX_DUTY;
-	}
+    if (isnan(voltage) || voltage == 0.0f) {
+    	max_duty_pct = MOTOR_ABSOLUTE_MAX_DUTY;
+    }else {
+    	max_duty_pct = (MOTOR_MAX_VOLTAGE / voltage) * 100.0f;
+    }
+
+	if (max_duty_pct > MOTOR_ABSOLUTE_MAX_DUTY)
+		max_duty_pct = MOTOR_ABSOLUTE_MAX_DUTY;
+
 
     Motor_Enable(1);
     Motor2_Enable(1);

@@ -136,29 +136,15 @@ int main(void)
   PWM_Init();
   odometry_init();
 
-
   wheel_pid_gains_init(&wheel_gains, PID_DEFAULT_KP, PID_DEFAULT_KI, PID_DEFAULT_KD, PID_D_LPF_FC_HZ, CONTROL_FREQ_HZ);
   wheel_pid_init(&pid_left, &wheel_gains, PID_COMMAND_LIMIT_PCT, PID_INTEGRATOR_LIMIT_PCT);
   wheel_pid_init(&pid_right, &wheel_gains, PID_COMMAND_LIMIT_PCT, PID_INTEGRATOR_LIMIT_PCT);
 
   can_comm_init();
-//  can_comm_startup_flush();
-  TxHeader.Identifier = 123;
-  TxHeader.IdType = FDCAN_STANDARD_ID;
-  TxHeader.TxFrameType = FDCAN_DATA_FRAME;
-  TxHeader.DataLength = FDCAN_DLC_BYTES_8;
-  TxHeader.ErrorStateIndicator = FDCAN_ESI_ACTIVE;
-  TxHeader.BitRateSwitch = FDCAN_BRS_OFF;
-  TxHeader.FDFormat = FDCAN_CLASSIC_CAN;
-  TxHeader.TxEventFifoControl = FDCAN_NO_TX_EVENTS;
-  TxHeader.MessageMarker = 0;
+  can_comm_startup_flush();
 
-
-  HAL_TIM_Base_Start_IT(&htim7);
-
-  for (int i = 0; i < 8; i++) {
-	  TxData[i] = (uint8_t)1;
-  }
+  if (HAL_TIM_Base_Start_IT(&htim7) != HAL_OK)
+      Error_Handler();
 
   /* USER CODE END 2 */
 
@@ -169,21 +155,8 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-	  can_rx_level = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_11);
 
-	  tx_free = HAL_FDCAN_GetTxFifoFreeLevel(&hfdcan1);
-
-	  if (tx_free > 0) {
-		  tx_result = HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1, &TxHeader, TxData);
-	  }
-
-	  //debug
-	  tx_error = hfdcan1.ErrorCode;
-
-	  HAL_Delay(1000);
-	  tx_free = HAL_FDCAN_GetTxFifoFreeLevel(&hfdcan1);
-	  HAL_FDCAN_GetProtocolStatus(&hfdcan1, &can_status);
-//	  can_comm_task();
+	  can_comm_task();
   }
   /* USER CODE END 3 */
 }
